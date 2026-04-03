@@ -1,0 +1,57 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+    
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+    
+    function isAdmin() {
+      return isAuthenticated() && 
+        (get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin' ||
+         (request.auth.token.email == "vlogselectroshial@gmail.com" && request.auth.token.email_verified == true));
+    }
+
+    // ===============================================================
+    // Data Validation
+    // ===============================================================
+    function isValidTransaction(data) {
+      return data.userId is string &&
+             data.userEmail is string &&
+             data.senderNumber is string &&
+             data.senderNumber.size() >= 11 &&
+             data.senderNumber.size() <= 14 &&
+             data.trxId is string &&
+             data.trxId.size() >= 8 &&
+             data.trxId.size() <= 20 &&
+             data.amount is number &&
+             data.amount == 199 &&
+             data.status in ['pending', 'verifying', 'approved', 'rejected'] &&
+             data.timestamp is number;
+    }
+
+    // ===============================================================
+    // Rules
+    // ===============================================================
+    
+    match /transactions/{transactionId} {
+      allow read: if isAuthenticated() && (resource.data.userId == request.auth.uid || isAdmin());
+      allow create: if isAuthenticated() && isValidTransaction(request.resource.data) && request.resource.data.userId == request.auth.uid;
+      allow update: if isAdmin();
+      allow delete: if isAdmin();
+    }
+    
+    match /users/{userId} {
+      allow read: if isAuthenticated() && (isOwner(userId) || isAdmin());
+      allow create: if isAuthenticated() && isOwner(userId);
+      allow update: if isAdmin() || (isOwner(userId) && !('role' in request.resource.data) && !('isPro' in request.resource.data));
+      allow delete: if isAdmin();
+    }
+  }
+}

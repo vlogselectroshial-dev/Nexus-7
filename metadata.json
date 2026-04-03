@@ -1,0 +1,5 @@
+{
+  "name": "Nexus-7 Command Bridge",
+  "description": "The ultimate 2060-era Cognitive Architect. A liquid-dynamic interface for predictive scheduling, contextual reality overlay, and emotional support.",
+  "requestFramePermissions": ["camera", "microphone"]
+}

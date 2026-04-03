@@ -1,0 +1,42 @@
+{
+  "entities": {
+    "Transaction": {
+      "title": "Transaction",
+      "description": "bKash payment transaction for Pro subscription",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "userEmail": { "type": "string" },
+        "senderNumber": { "type": "string" },
+        "trxId": { "type": "string" },
+        "amount": { "type": "number" },
+        "status": { "type": "string", "enum": ["pending", "verifying", "approved", "rejected"] },
+        "timestamp": { "type": "number" },
+        "screenshotUrl": { "type": "string" },
+        "suspicious": { "type": "boolean" },
+        "rejectionReason": { "type": "string" }
+      },
+      "required": ["userId", "userEmail", "senderNumber", "trxId", "amount", "status", "timestamp"]
+    },
+    "User": {
+      "title": "User",
+      "description": "User profile and settings",
+      "type": "object",
+      "properties": {
+        "isPro": { "type": "boolean" },
+        "role": { "type": "string", "enum": ["user", "admin", "pro"] },
+        "userName": { "type": "string" }
+      }
+    }
+  },
+  "firestore": {
+    "/transactions/{transactionId}": {
+      "schema": "Transaction",
+      "description": "Collection of bKash transactions"
+    },
+    "/users/{userId}": {
+      "schema": "User",
+      "description": "User profiles"
+    }
+  }
+}
